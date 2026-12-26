@@ -1,0 +1,105 @@
+ 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escáner BODA A&P</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f6f0;
+      text-align: center;
+      padding: 20px;
+      color: #222;
+    }
+
+    h1 {
+      color: #96763d;
+    }
+
+    button {
+      background: #96763d;
+      color: white;
+      border: none;
+      padding: 16px;
+      font-size: 18px;
+      border-radius: 8px;
+      margin: 8px;
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 420px;
+      margin: 20px auto;
+    }
+
+    #resultado {
+      font-size: 22px;
+      font-weight: bold;
+      padding: 20px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>BODA A&P</h1>
+  <h2>Control de acceso</h2>
+
+  <button onclick="iniciarCamara()">
+    ACTIVAR CÁMARA
+  </button>
+
+  <div id="reader"></div>
+  <div id="resultado"></div>
+
+  <script>
+    let camara = null;
+
+    async function iniciarCamara() {
+      if (camara) return;
+
+      const resultado = document.getElementById('resultado');
+
+      try {
+        camara = new Html5Qrcode('reader');
+
+        await camara.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: 220 },
+
+          function(texto) {
+            resultado.style.color = 'green';
+
+            try {
+              const url = new URL(texto);
+              const folio = url.searchParams.get('folio');
+
+              resultado.textContent =
+                'QR DETECTADO - FOLIO: ' + (folio || texto);
+
+            } catch (e) {
+              resultado.textContent =
+                'QR DETECTADO: ' + texto;
+            }
+          },
+
+          function() {}
+        );
+
+      } catch (e) {
+        camara = null;
+        resultado.style.color = 'red';
+        resultado.textContent =
+          'Error de cámara: ' + String(e);
+      }
+    }
+  </script>
+
+</body>
+</html>
